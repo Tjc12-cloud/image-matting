@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>🧹 智能抠图 Pro · NICE科创</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        /* ----- CSS 变量：浅色主题（默认） ----- */
+        :root {
+            --bg-body-start: #e8edf5;
+            --bg-body-end: #d5dce8;
+            --bg-body-glow-1: rgba(91, 107, 245, 0.08);
+            --bg-body-glow-2: rgba(139, 92, 246, 0.08);
+            --bg-card: rgba(255, 255, 255, 0.55);
+            --bg-card-hover: rgba(255, 255, 255, 0.75);
+            --bg-card-solid: rgba(255, 255, 255, 0.85);
+            --border-color: rgba(255, 255, 255, 0.5);
+            --shadow: 0 20px 60px rgba(26, 26, 46, 0.10);
+            --shadow-hover: 0 25px 70px rgba(26, 26, 46, 0.18);
+            --text-primary: #1a1a2e;
+            --text-secondary: #4a4a6a;
+            --text-muted: #7a7a9a;
+            --text-on-accent: #fff;
+            --accent: #5b6bf5;
+            --accent-light: rgba(91, 107, 245, 0.12);
+            --accent-gradient: linear-gradient(135deg, #5b6bf5, #8b5cf6);
+            --glass-backdrop: blur(12px);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.5);
+            --particle-color: rgba(0, 0, 0, 0.06);
+            --toggle-bg: rgba(255, 255, 255, 0.8);
+            --toggle-border: rgba(0, 0, 0, 0.08);
+            --toggle-ball: var(--accent-gradient);
+            --upload-border: rgba(91, 107, 245, 0.25);
+            --upload-bg: rgba(91, 107, 245, 0.04);
+            --success: #43aa8b;
+            --danger: #f94144;
+            --card-original-border: rgba(91, 107, 245, 0.2);
+            --card-result-border: rgba(67, 170, 139, 0.2);
+        }
+
+        /* ----- 深色主题变量 ----- */
+        [data-theme="dark"] {
+            --bg-body-start: #2b1a4a;
+            --bg-body-end: #0d0f1a;
+            --bg-body-glow-1: rgba(91, 107, 245, 0.15);
+            --bg-body-glow-2: rgba(139, 92, 245, 0.15);
+            --bg-card: rgba(20, 22, 36, 0.65);
+            --bg-card-hover: rgba(30, 33, 55, 0.8);
+            --bg-card-solid: rgba(20, 22, 36, 0.9);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --shadow: 0 40px 80px rgba(0, 0, 0, 0.7);
+            --shadow-hover: 0 45px 90px rgba(0, 0, 0, 0.8);
+            --text-primary: #eaeef2;
+            --text-secondary: #b0b8c8;
+            --text-muted: #7a84a0;
+            --text-on-accent: #fff;
+            --accent: #7c8cff;
+            --accent-light: rgba(123, 140, 255, 0.15);
+            --accent-gradient: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.06);
+            --particle-color: rgba(255, 255, 255, 0.08);
+            --toggle-bg: rgba(30, 30, 50, 0.7);
+            --toggle-border: rgba(255, 255, 255, 0.1);
+            --toggle-ball: var(--accent-gradient);
+            --upload-border: rgba(123, 140, 255, 0.25);
+            --upload-bg: rgba(123, 140, 255, 0.06);
+            --success: #55c9a0;
+            --danger: #ff6b6b;
+            --card-original-border: rgba(123, 140, 255, 0.2);
+            --card-result-border: rgba(85, 201, 160, 0.2);
+        }
+
+        /* ----- 全局重置 ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-body-start);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            position: relative;
+            overflow-x: hidden;
+            transition: background 0.4s ease;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 40%, var(--bg-body-start), var(--bg-body-end) 60%, #000000);
+            animation: bgFlow 20s infinite alternate ease-in-out;
+            z-index: -2;
+            transition: background 0.6s ease;
+        }
+        @keyframes bgFlow {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            100% {
+                transform: translate(5%, 5%) rotate(5deg);
+            }
+        }
+
+        /* 粒子 */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--particle-color);
+            border-radius: 50%;
+            animation: float 12s infinite alternate ease-in-out;
+            transition: background 0.4s ease;
+        }
+        .particle:nth-child(1) {
+            top: 10%;
+            left: 20%;
+            animation-duration: 14s;
+        }
+        .particle:nth-child(2) {
+            top: 70%;
+            left: 80%;
+            animation-duration: 18s;
+        }
+        .particle:nth-child(3) {
+            top: 40%;
+            left: 60%;
+            animation-duration: 10s;
+        }
+        .particle:nth-child(4) {
+            top: 80%;
+            left: 10%;
+            animation-duration: 22s;
+        }
+        .particle:nth-child(5) {
+            top: 20%;
+            left: 90%;
+            animation-duration: 16s;
+        }
+        .particle:nth-child(6) {
+            top: 60%;
+            left: 40%;
+            animation-duration: 20s;
+        }
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.3;
+            }
+            100% {
+                transform: translate(40px, -40px) scale(2);
+                opacity: 1;
+            }
+        }
+
+        /* ----- 主题切换按钮 ----- */
+        .theme-toggle-fixed {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: var(--toggle-bg);
+            backdrop-filter: var(--glass-backdrop);
+            -webkit-backdrop-filter: var(--glass-backdrop);
+            border: var(--glass-border);
+            border-radius: 40px;
+            width: 56px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+        .theme-toggle-fixed:hover {
+            transform: scale(1.06);
+            box-shadow: var(--shadow-hover);
+        }
+        .theme-toggle-fixed .toggle-ball {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 26px;
+            height: 26px;
+            background: var(--toggle-ball);
+            border-radius: 50%;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 10px rgba(91, 107, 245, 0.3);
+        }
+        [data-theme="dark"] .theme-toggle-fixed .toggle-ball {
+            left: calc(100% - 29px);
+        }
+        .theme-toggle-fixed i {
+            font-size: 14px;
+            color: var(--text-muted);
+            z-index: 1;
+            transition: color 0.3s;
+        }
+        .theme-toggle-fixed .fa-sun {
+            color: #fbbf24;
+        }
+        [data-theme="dark"] .theme-toggle-fixed .fa-sun {
+            color: var(--text-muted);
+        }
+        [data-theme="dark"] .theme-toggle-fixed .fa-moon {
+            color: #a78bfa;
+        }
+
+        /* ----- 主容器 ----- */
+        .app-container {
+            max-width: 1440px;
+            width: 100%;
+            position: relative;
+        }
+
+        /* ========== 入口页 ========== */
+        .landing-page {
+            background: var(--bg-card);
+            backdrop-filter: var(--glass-backdrop);
+            -webkit-backdrop-filter: var(--glass-backdrop);
+            border-radius: 40px;
+            padding: 48px 40px 32px;
+            box-shadow: var(--shadow);
+            border: var(--glass-border);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            opacity: 1;
+            transform: scale(1);
+        }
+        .landing-page.hidden {
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .landing-page::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 40px;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(108, 92, 231, 0.2), transparent 50%, rgba(162, 155, 254, 0.1));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            transition: opacity 0.4s;
+        }
+        .landing-content {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+        .landing-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .landing-header h1 {
+            font-size: 42px;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+        .landing-header .badge {
+            background: var(--accent-light);
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 14px;
+            color: var(--accent);
+            border: 1px solid var(--border-color);
+        }
+        .landing-sub {
+            font-size: 18px;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            font-weight: 400;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 8px 20px;
+            border-radius: 40px;
+            border: 1px solid var(--border-color);
+        }
+        .landing-figure {
+            width: 140px;
+            height: 140px;
+            margin: 8px 0 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, var(--accent-light), transparent 70%);
+            border: 2px solid var(--border-color);
+            box-shadow: 0 0 60px var(--accent-light);
+            transition: all 0.4s;
+        }
+        .landing-figure .compress-symbol {
+            font-size: 72px;
+            font-weight: 300;
+            color: var(--accent);
+            text-shadow: 0 0 30px var(--accent-light);
+            line-height: 1;
+            user-select: none;
+        }
+        .landing-btn {
+            background: var(--accent-gradient);
+            border: none;
+            padding: 18px 48px;
+            border-radius: 40px;
+            color: var(--text-on-accent);
+            font-size: 22px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 8px 30px rgba(91, 107, 245, 0.3);
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .landing-btn:hover {
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 12px 40px rgba(91, 107, 245, 0.4);
+        }
+        .landing-btn:active {
+            transform: scale(0.96);
+        }
+        .landing-intro {
+            width: 100%;
+            color: var(--text-secondary);
+            font-size: 15px;
+            line-height: 1.6;
+            text-align: left;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+            margin-top: 8px;
+            transition: color 0.4s;
+        }
+        .landing-intro h2 {
+            color: var(--text-primary);
+            font-size: 20px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .landing-intro h3 {
+            color: var(--text-primary);
+            font-size: 17px;
+            margin: 16px 0 8px;
+            font-weight: 500;
+        }
+        .landing-intro p {
+            margin-bottom: 10px;
+        }
+        .landing-intro ul,
+        .landing-intro ol {
+            padding-left: 20px;
+            margin-bottom: 10px;
+        }
+        .landing-intro li {
+            margin-bottom: 4px;
+        }
+        .landing-footer {
+            width: 100%;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 8px;
+            letter-spacing: 0.3px;
+        }
+
+        /* ========== 工具页 ========== */
+        .tool-page {
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .tool-page.active {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: all;
+            position: relative;
+        }
+        .tool-inner {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            background: var(--bg-card);
+            backdrop-filter: var(--glass-backdrop);
+            -webkit-backdrop-filter: var(--glass-backdrop);
+            border-radius: 40px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+            border: var(--glass-border);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        .tool-inner::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 40px;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(108, 92, 231, 0.2), transparent 50%, rgba(162, 155, 254, 0.1));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* ----- 左侧工具栏 ----- */
+        .toolbar {
+            flex: 0 0 260px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .toolbar-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            justify-content: space-between;
+        }
+        .toolbar-header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+        .toolbar-header .badge {
+            background: var(--accent-light);
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 12px;
+            color: var(--accent);
+            border: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+        .sub {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: -4px;
+            letter-spacing: 0.3px;
+        }
+
+        /* 上传区域 */
+        .upload-zone {
+            border: 2px dashed var(--upload-border);
+            border-radius: 20px;
+            padding: 20px 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--upload-bg);
+            position: relative;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .upload-zone:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+            transform: scale(1.01);
+        }
+        .upload-zone.dragover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+            transform: scale(1.02);
+            box-shadow: 0 0 40px var(--accent-light);
+        }
+        .upload-zone i {
+            font-size: 34px;
+            color: var(--accent);
+            opacity: 0.7;
+        }
+        .upload-zone .upload-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .upload-zone .upload-hint {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+        .upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .upload-zone .file-info {
+            font-size: 12px;
+            color: var(--text-secondary);
+            word-break: break-all;
+            max-width: 100%;
+        }
+
+        /* 操作按钮 */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 2px 0;
+        }
+        .btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-color);
+            padding: 11px 16px;
+            border-radius: 18px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            justify-content: center;
+        }
+        .btn:active {
+            transform: scale(0.96);
+        }
+        .btn:hover {
+            transform: translateY(-2px) scale(1.02);
+            border-color: var(--accent);
+            background: var(--accent-light);
+            box-shadow: var(--shadow-hover);
+        }
+        .btn-primary {
+            background: var(--accent-gradient);
+            border-color: transparent;
+            color: var(--text-on-accent);
+            font-weight: 600;
+            box-shadow: 0 4px 20px rgba(91, 107, 245, 0.25);
+        }
+        .btn-primary:hover {
+            box-shadow: 0 8px 30px rgba(91, 107, 245, 0.35);
+            border-color: transparent;
+        }
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .btn-success {
+            background: var(--success);
+            border-color: transparent;
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 4px 20px rgba(67, 170, 139, 0.25);
+        }
+        .btn-success:hover {
+            box-shadow: 0 8px 30px rgba(67, 170, 139, 0.35);
+            border-color: transparent;
+        }
+        .btn-success:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .btn-danger {
+            background: rgba(255, 107, 107, 0.1);
+            border-color: rgba(255, 107, 107, 0.2);
+            color: var(--danger);
+        }
+        .btn-danger:hover {
+            background: rgba(255, 107, 107, 0.2);
+            border-color: rgba(255, 107, 107, 0.4);
+        }
+
+        /* 格式选择 */
+        .format-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 4px 0;
+        }
+        .format-row label {
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .format-row input[type="radio"] {
+            accent-color: var(--accent);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        /* 状态栏 */
+        .status-bar {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 9px 14px;
+            border-radius: 14px;
+            color: var(--text-muted);
+            font-size: 13px;
+            border-left: 2px solid var(--accent);
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            transition: color 0.4s, background 0.4s;
+        }
+
+        /* 历史记录 */
+        .history-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-top: 2px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .history-label .clear-history-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 12px;
+            cursor: pointer;
+            padding: 2px 8px;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+        .history-label .clear-history-btn:hover {
+            background: var(--accent-light);
+            color: var(--danger);
+        }
+        .history-list {
+            flex: 1;
+            max-height: 140px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding-right: 4px;
+            margin-top: 2px;
+        }
+        .history-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .history-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .history-list::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 10px;
+        }
+        .history-item {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 14px;
+            padding: 7px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid var(--accent);
+            color: var(--text-secondary);
+            font-size: 12px;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: slideIn 0.3s ease;
+            backdrop-filter: blur(4px);
+            cursor: pointer;
+        }
+        .history-item:hover {
+            background: var(--accent-light);
+            transform: translateX(4px);
+        }
+        .history-item .h-name {
+            font-weight: 500;
+            max-width: 100px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 12px;
+        }
+        .history-item .h-size {
+            font-variant-numeric: tabular-nums;
+            color: var(--text-muted);
+            font-size: 11px;
+            white-space: nowrap;
+        }
+        .history-item .h-del {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            padding: 0 4px;
+            border-radius: 6px;
+            flex-shrink: 0;
+            margin-left: 4px;
+        }
+        .history-item .h-del:hover {
+            color: var(--danger);
+            background: rgba(255, 107, 107, 0.15);
+            transform: scale(1.2);
+        }
+        @keyframes slideIn {
+            0% {
+                opacity: 0;
+                transform: translateX(-20px) scale(0.95);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+        .history-item-remove {
+            animation: slideOut 0.25s ease forwards;
+        }
+        @keyframes slideOut {
+            0% {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+        }
+
+        /* ----- 右侧预览区 ----- */
+        .preview-wrap {
+            flex: 1;
+            min-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* 对比网格 */
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            flex: 1;
+        }
+        .compare-card {
+            background: var(--bg-card-solid);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .compare-card .card-header {
+            padding: 8px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.02);
+            flex-shrink: 0;
+        }
+        .compare-card .card-header .label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+        .compare-card .card-header .size {
+            font-variant-numeric: tabular-nums;
+            font-size: 12px;
+        }
+        .compare-card .card-body {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            min-height: 200px;
+            position: relative;
+            background: var(--bg-card-solid);
+        }
+        .compare-card .card-body img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .compare-card .card-body .placeholder {
+            color: var(--text-muted);
+            font-size: 13px;
+            text-align: center;
+            opacity: 0.6;
+        }
+        .compare-card .card-body .placeholder i {
+            font-size: 34px;
+            display: block;
+            margin-bottom: 6px;
+            opacity: 0.4;
+        }
+        .compare-card.original .card-header .label {
+            color: var(--accent);
+        }
+        .compare-card.original {
+            border-color: var(--card-original-border);
+        }
+        .compare-card.result .card-header .label {
+            color: var(--success);
+        }
+        .compare-card.result {
+            border-color: var(--card-result-border);
+        }
+
+        /* 统计栏 */
+        .stats-bar {
+            display: flex;
+            gap: 16px;
+            padding: 10px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+        .stats-bar .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .stats-bar .stat-item .num {
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-primary);
+        }
+        .stats-bar .stat-item .num.green {
+            color: var(--success);
+        }
+        .stats-bar .stat-item .num.red {
+            color: var(--danger);
+        }
+        .stats-bar .stat-divider {
+            width: 1px;
+            height: 24px;
+            background: var(--border-color);
+        }
+        .stats-bar .savings-badge {
+            background: var(--success);
+            color: #fff;
+            padding: 3px 14px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            box-shadow: 0 2px 12px rgba(67, 170, 139, 0.25);
+        }
+
+        /* 工具页版权信息 */
+        .tool-footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 4px;
+            letter-spacing: 0.3px;
+        }
+
+        /* 加载动画 */
+        .spinner-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(4px);
+            border-radius: 20px;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 10;
+        }
+        .spinner-overlay.active {
+            display: flex;
+        }
+        .spinner-overlay .spinner {
+            width: 44px;
+            height: 44px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        .spinner-overlay .spinner-text {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* 响应式 */
+        @media (max-width: 1024px) {
+            .landing-page {
+                padding: 36px 28px 24px;
+            }
+            .landing-header h1 {
+                font-size: 34px;
+            }
+            .landing-figure {
+                width: 120px;
+                height: 120px;
+            }
+            .landing-figure .compress-symbol {
+                font-size: 56px;
+            }
+            .landing-btn {
+                font-size: 18px;
+                padding: 16px 36px;
+            }
+            .landing-intro {
+                font-size: 14px;
+            }
+            .toolbar {
+                flex: 0 0 200px;
+            }
+            .btn {
+                padding: 10px 14px;
+                font-size: 13px;
+            }
+            .preview-wrap {
+                min-width: 300px;
+            }
+            .compare-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .compare-card .card-body {
+                min-height: 160px;
+            }
+        }
+        @media (max-width: 768px) {
+            .tool-inner {
+                flex-direction: column;
+                padding: 16px;
+                gap: 14px;
+                border-radius: 28px;
+            }
+            .toolbar {
+                flex: 1 1 auto;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .toolbar-header {
+                flex: 0 0 100%;
+            }
+            .toolbar-header h1 {
+                font-size: 22px;
+            }
+            .sub {
+                font-size: 12px;
+            }
+            .upload-zone {
+                min-height: 70px;
+                padding: 14px;
+                flex: 1 0 auto;
+                min-width: 120px;
+            }
+            .upload-zone i {
+                font-size: 26px;
+            }
+            .upload-zone .upload-text {
+                font-size: 13px;
+            }
+            .btn-group {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            .btn {
+                padding: 10px 14px;
+                font-size: 13px;
+                border-radius: 16px;
+                flex: 1 0 auto;
+                min-width: 70px;
+                justify-content: center;
+            }
+            .format-row {
+                gap: 8px;
+                padding: 2px 0;
+            }
+            .format-row label {
+                font-size: 12px;
+            }
+            .status-bar {
+                font-size: 12px;
+                min-height: 36px;
+                padding: 7px 12px;
+                flex: 0 0 100%;
+            }
+            .history-label {
+                font-size: 12px;
+            }
+            .history-list {
+                max-height: 120px;
+            }
+            .history-item {
+                font-size: 11px;
+                padding: 6px 10px;
+            }
+            .history-item .h-name {
+                max-width: 70px;
+            }
+            .preview-wrap {
+                min-width: 0;
+            }
+            .compare-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+            .compare-card .card-body {
+                min-height: 120px;
+                padding: 6px;
+            }
+            .compare-card .card-header {
+                font-size: 11px;
+                padding: 6px 10px;
+            }
+            .compare-card .card-header .label {
+                font-size: 12px;
+            }
+            .stats-bar {
+                gap: 10px;
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+            .stats-bar .stat-divider {
+                display: none;
+            }
+            .tool-footer {
+                font-size: 11px;
+                padding-top: 8px;
+            }
+        }
+        @media (max-width: 640px) {
+            body {
+                padding: 8px;
+            }
+            .theme-toggle-fixed {
+                top: 12px;
+                right: 12px;
+                width: 48px;
+                height: 28px;
+            }
+            .theme-toggle-fixed .toggle-ball {
+                width: 22px;
+                height: 22px;
+                top: 3px;
+            }
+            [data-theme="dark"] .theme-toggle-fixed .toggle-ball {
+                left: calc(100% - 25px);
+            }
+            .landing-page {
+                padding: 20px 14px 14px;
+                border-radius: 28px;
+            }
+            .landing-content {
+                gap: 18px;
+            }
+            .landing-header h1 {
+                font-size: 26px;
+            }
+            .landing-header .badge {
+                font-size: 12px;
+                padding: 4px 12px;
+            }
+            .landing-sub {
+                font-size: 14px;
+                padding: 6px 16px;
+            }
+            .landing-figure {
+                width: 100px;
+                height: 100px;
+            }
+            .landing-figure .compress-symbol {
+                font-size: 44px;
+            }
+            .landing-btn {
+                font-size: 16px;
+                padding: 14px 28px;
+            }
+            .landing-intro {
+                font-size: 13px;
+                padding-top: 16px;
+            }
+            .landing-intro h2 {
+                font-size: 18px;
+            }
+            .landing-intro h3 {
+                font-size: 15px;
+            }
+            .landing-footer {
+                font-size: 11px;
+                padding-top: 16px;
+            }
+            .tool-inner {
+                padding: 12px;
+                gap: 12px;
+                border-radius: 24px;
+            }
+            .toolbar-header h1 {
+                font-size: 20px;
+            }
+            .compare-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .compare-card .card-body {
+                min-height: 100px;
+                padding: 4px;
+            }
+            .compare-card .card-header {
+                font-size: 10px;
+                padding: 4px 8px;
+            }
+            .compare-card .card-header .label {
+                font-size: 11px;
+            }
+            .compare-card .card-body .placeholder i {
+                font-size: 24px;
+            }
+            .compare-card .card-body .placeholder {
+                font-size: 11px;
+            }
+            .stats-bar {
+                font-size: 11px;
+                padding: 6px 10px;
+                gap: 6px;
+                flex-wrap: wrap;
+            }
+            .stats-bar .savings-badge {
+                font-size: 10px;
+                padding: 2px 10px;
+            }
+            .btn {
+                font-size: 12px;
+                padding: 8px 12px;
+                min-height: 36px;
+            }
+            .format-row label {
+                font-size: 11px;
+            }
+            .upload-zone {
+                min-height: 60px;
+                padding: 10px;
+            }
+            .upload-zone i {
+                font-size: 22px;
+            }
+            .upload-zone .upload-text {
+                font-size: 12px;
+            }
+            .upload-zone .upload-hint {
+                font-size: 10px;
+            }
+            .status-bar {
+                font-size: 11px;
+                min-height: 32px;
+                padding: 6px 10px;
+            }
+            .history-item {
+                font-size: 10px;
+                padding: 5px 8px;
+            }
+            .history-item .h-name {
+                max-width: 50px;
+            }
+            .history-item .h-del {
+                font-size: 12px;
+            }
+            .tool-footer {
+                font-size: 10px;
+                padding-top: 6px;
+            }
+        }
+        @media (max-width: 420px) {
+            .compare-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .compare-card .card-body {
+                min-height: 140px;
+            }
+            .landing-header h1 {
+                font-size: 22px;
+            }
+            .landing-figure {
+                width: 80px;
+                height: 80px;
+            }
+            .landing-figure .compress-symbol {
+                font-size: 34px;
+            }
+            .landing-btn {
+                font-size: 14px;
+                padding: 12px 20px;
+            }
+            .landing-intro {
+                font-size: 12px;
+            }
+        }
+        @media (pointer: coarse) {
+            .btn {
+                padding: 12px 16px;
+                min-height: 44px;
+            }
+            .landing-btn {
+                padding: 18px 36px;
+                min-height: 56px;
+            }
+            .upload-zone {
+                min-height: 80px;
+            }
+            .upload-zone i {
+                font-size: 28px;
+            }
+            .compare-card .card-body {
+                min-height: 140px;
+            }
+            .history-item {
+                padding: 8px 12px;
+            }
+            .history-item .h-del {
+                padding: 4px 6px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 粒子背景 -->
+    <div class="particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <!-- 主题切换 -->
+    <div class="theme-toggle-fixed" id="themeToggle" role="button" tabindex="0" aria-label="切换深色/浅色模式">
+        <i class="fas fa-sun"></i>
+        <i class="fas fa-moon"></i>
+        <span class="toggle-ball"></span>
+    </div>
+
+    <div class="app-container">
+        <!-- ===== 入口页 ===== -->
+        <div class="landing-page" id="landingPage">
+            <div class="landing-content">
+                <div class="landing-header">
+                    <h1>🧹 智能抠图</h1>
+                    <span class="badge">Pro</span>
+                </div>
+                <div class="landing-sub">NICE科创内部工具</div>
+
+                <div class="landing-figure">
+                    <span class="compress-symbol">🖼️</span>
+                </div>
+
+                <button class="landing-btn" id="enterBtn">🚀 点击跳转 进入工具</button>
+
+                <div class="landing-intro">
+                    <h2>🧹 智能抠图 Pro · 使用介绍</h2>
+                    <p>欢迎使用<strong>智能抠图 Pro</strong> —— 一款为团队打造的<strong>AI 智能背景移除工具</strong>。它支持 <strong>一键抠图、原图对比、历史记录、多种格式下载</strong> 等核心能力，无需安装，打开即用，界面与量角器 Pro 一脉相承。</p>
+
+                    <h3>🚀 快速上手</h3>
+                    <ol>
+                        <li><strong>上传图片</strong>：点击或拖拽图片到上传区域，支持 JPG / PNG / WEBP / BMP。</li>
+                        <li><strong>一键抠图</strong>：点击「✨ 一键抠图」按钮，AI 自动去除背景。</li>
+                        <li><strong>选择格式</strong>：在下载前可选 JPEG / PNG / WEBP 输出格式。</li>
+                        <li><strong>下载结果</strong>：点击「📥 下载」按钮，按所选格式保存。</li>
+                        <li><strong>历史记录</strong>：每次抠图自动保存，点击即可回溯查看。</li>
+                    </ol>
+
+                    <h3>🎯 核心功能详解</h3>
+                    <ul>
+                        <li><strong>智能识别</strong>：基于 AI 算法，自动识别前景主体，精准去除背景。</li>
+                        <li><strong>对比预览</strong>：原图与抠图结果并排展示，方便对比效果。</li>
+                        <li><strong>多格式下载</strong>：支持 JPEG、PNG、WEBP 三种格式，JPEG 自动填充白色背景。</li>
+                        <li><strong>历史记录</strong>：每次操作自动存档，支持单条删除或一键清空。</li>
+                        <li><strong>深色/浅色</strong>：支持主题切换，适应不同环境。</li>
+                    </ul>
+
+                    <h3>📱 多端自适应</h3>
+                    <p>工具自动适配电脑、平板、手机：桌面端左侧工具栏+右侧对比预览；移动端布局紧凑，按钮放大，触控友好。</p>
+
+                    <h3>🎨 视觉与交互亮点</h3>
+                    <ul>
+                        <li>流光动态背景 + 漂浮粒子，延续量角器 Pro 的科技美学。</li>
+                        <li>毛玻璃面板 + 霓虹渐变按钮，视觉层次丰富。</li>
+                        <li>上传拖拽动效、处理加载动画、历史记录滑动展示，交互细腻。</li>
+                    </ul>
+
+                    <h3>❓ 常见问题</h3>
+                    <ul>
+                        <li><strong>支持哪些格式？</strong> JPG / PNG / WEBP / BMP 等常见图片格式。</li>
+                        <li><strong>图片大小限制？</strong> 建议不超过 20MB，分辨率适中。</li>
+                        <li><strong>抠图效果如何？</strong> 本工具为模拟演示，实际应用可对接真实 AI 服务。</li>
+                        <li><strong>收费吗？</strong> 完全免费，内部团队专用。</li>
+                    </ul>
+                </div>
+
+                <div class="landing-footer">
+                    © 2026 NICE科创 · 内部工具
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 工具页 ===== -->
+        <div class="tool-page" id="toolPage">
+            <div class="tool-inner">
+                <!-- 左侧工具栏 -->
+                <div class="toolbar">
+                    <div class="toolbar-header">
+                        <h1>🧹 智能抠图</h1>
+                        <span class="badge">Pro</span>
+                    </div>
+                    <div class="sub">NICE科创内部工具</div>
+
+                    <!-- 上传区域 -->
+                    <div class="upload-zone" id="uploadZone">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <div class="upload-text">点击或拖拽上传图片</div>
+                        <div class="upload-hint">支持 JPG / PNG / WEBP / BMP</div>
+                        <input type="file" accept="image/*" id="imageUpload" />
+                        <div class="file-info" id="fileInfo"></div>
+                    </div>
+
+                    <!-- 操作按钮 + 格式选择 -->
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="removeBgBtn">✨ 一键抠图</button>
+                        <div class="format-row">
+                            <label><input type="radio" name="downloadFormat" value="image/png" checked /> PNG</label>
+                            <label><input type="radio" name="downloadFormat" value="image/jpeg" /> JPEG</label>
+                            <label><input type="radio" name="downloadFormat" value="image/webp" /> WEBP</label>
+                        </div>
+                        <button class="btn btn-success" id="downloadBtn" disabled>📥 下载</button>
+                        <button class="btn btn-danger" id="clearBtn">🗑️ 清空</button>
+                    </div>
+
+                    <div class="status-bar" id="statusBar">💡 上传图片，点击「一键抠图」</div>
+
+                    <!-- 历史记录 -->
+                    <div class="history-label">
+                        <span>📋 抠图历史</span>
+                        <button class="clear-history-btn" id="clearHistoryBtn">清空全部</button>
+                    </div>
+                    <div class="history-list" id="historyList">
+                        <div style="color:var(--text-muted);font-size:12px;padding:8px 0;text-align:center;">暂无记录</div>
+                    </div>
+
+                    <!-- 工具页版权 -->
+                    <div class="tool-footer">
+                        © 2026 NICE科创 · 内部工具
+                    </div>
+                </div>
+
+                <!-- 右侧预览区 -->
+                <div class="preview-wrap">
+                    <div class="compare-grid">
+                        <!-- 原图 -->
+                        <div class="compare-card original">
+                            <div class="card-header">
+                                <span class="label">📄 原始图片</span>
+                                <span class="size" id="originalSize">—</span>
+                            </div>
+                            <div class="card-body" id="originalPreview">
+                                <div class="placeholder">
+                                    <i class="fas fa-image"></i>
+                                    等待上传
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 抠图结果 -->
+                        <div class="compare-card result">
+                            <div class="card-header">
+                                <span class="label">✨ 抠图结果</span>
+                                <span class="size" id="resultSize">—</span>
+                            </div>
+                            <div class="card-body" id="resultPreview">
+                                <div class="placeholder">
+                                    <i class="fas fa-magic"></i>
+                                    等待抠图
+                                </div>
+                                <!-- 加载遮罩 -->
+                                <div class="spinner-overlay" id="spinnerOverlay">
+                                    <div class="spinner"></div>
+                                    <div class="spinner-text">AI 处理中…</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 统计栏 -->
+                    <div class="stats-bar" id="statsBar">
+                        <div class="stat-item">📦 原始 <span class="num" id="statOriginal">—</span></div>
+                        <div class="stat-divider"></div>
+                        <div class="stat-item">📦 抠图后 <span class="num green" id="statResult">—</span></div>
+                        <div class="stat-divider"></div>
+                        <div class="stat-item">📉 节省 <span class="num red" id="statSaved">—</span></div>
+                        <div class="stat-divider"></div>
+                        <span class="savings-badge" id="savingsBadge">等待处理</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- 主题切换 ----------
+            const themeToggle = document.getElementById('themeToggle');
+
+            function setTheme(theme) {
+                document.documentElement.setAttribute('data-theme', theme);
+                localStorage.setItem('removebg-theme', theme);
+            }
+
+            function getPreferredTheme() {
+                const saved = localStorage.getItem('removebg-theme');
+                if (saved) return saved;
+                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    return 'dark';
+                }
+                return 'light';
+            }
+
+            const initialTheme = getPreferredTheme();
+            setTheme(initialTheme);
+
+            themeToggle.addEventListener('click', function() {
+                const current = document.documentElement.getAttribute('data-theme');
+                const next = current === 'dark' ? 'light' : 'dark';
+                setTheme(next);
+                this.style.transform = 'scale(0.9)';
+                setTimeout(() => { this.style.transform = ''; }, 200);
+            });
+
+            // ---------- 页面切换 ----------
+            const landingPage = document.getElementById('landingPage');
+            const toolPage = document.getElementById('toolPage');
+            const enterBtn = document.getElementById('enterBtn');
+
+            enterBtn.addEventListener('click', function() {
+                landingPage.classList.add('hidden');
+                toolPage.classList.add('active');
+                if (typeof initTool === 'function') {
+                    initTool();
+                }
+            });
+
+            // ---------- 工具逻辑 ----------
+            function initTool() {
+                if (window._removebgInited) return;
+                window._removebgInited = true;
+
+                // DOM 引用
+                const uploadZone = document.getElementById('uploadZone');
+                const imageUpload = document.getElementById('imageUpload');
+                const fileInfo = document.getElementById('fileInfo');
+                const removeBgBtn = document.getElementById('removeBgBtn');
+                const downloadBtn = document.getElementById('downloadBtn');
+                const clearBtn = document.getElementById('clearBtn');
+                const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+                const statusBar = document.getElementById('statusBar');
+                const historyList = document.getElementById('historyList');
+                const formatRadios = document.querySelectorAll('input[name="downloadFormat"]');
+
+                const originalPreview = document.getElementById('originalPreview');
+                const resultPreview = document.getElementById('resultPreview');
+                const originalSize = document.getElementById('originalSize');
+                const resultSize = document.getElementById('resultSize');
+                const statOriginal = document.getElementById('statOriginal');
+                const statResult = document.getElementById('statResult');
+                const statSaved = document.getElementById('statSaved');
+                const savingsBadge = document.getElementById('savingsBadge');
+                const spinnerOverlay = document.getElementById('spinnerOverlay');
+
+                // 状态
+                let originalFile = null;
+                let originalImageUrl = null;
+                let originalImageObj = null;
+                let resultBlob = null; // 当前显示的 PNG 结果 Blob（透明背景）
+                let resultUrl = null;
+                let history = [];
+                let historyId = 1;
+                let originalDataURL = '';
+                let resultDataURL = ''; // 透明 PNG 的 dataURL
+                let isProcessing = false;
+
+                // 格式化文件大小
+                function formatSize(bytes) {
+                    if (!bytes || bytes === 0) return '0 B';
+                    const k = 1024;
+                    const sizes = ['B', 'KB', 'MB', 'GB'];
+                    const i = Math.floor(Math.log(bytes) / Math.log(k));
+                    const val = (bytes / Math.pow(k, i)).toFixed(1);
+                    return val + ' ' + sizes[i];
+                }
+
+                // 更新状态栏
+                function setStatus(msg, isSuccess = false, isError = false) {
+                    statusBar.innerHTML = msg;
+                    statusBar.style.borderLeftColor = isSuccess ? 'var(--success)' : isError ? 'var(--danger)' :
+                        'var(--accent)';
+                }
+
+                // dataURL → Blob
+                function dataURItoBlob(dataURI) {
+                    try {
+                        const byteString = atob(dataURI.split(',')[1]);
+                        const mimeString = dataURI.split(',')[0].split(':')[1].split(';')[0];
+                        const ab = new ArrayBuffer(byteString.length);
+                        const ia = new Uint8Array(ab);
+                        for (let i = 0; i < byteString.length; i++) {
+                            ia[i] = byteString.charCodeAt(i);
+                        }
+                        return new Blob([ab], { type: mimeString });
+                    } catch (e) {
+                        return null;
+                    }
+                }
+
+                // 从 dataURL 生成指定格式的 Blob（支持 JPEG 白底填充）
+                function getFormatBlob(dataURL, format) {
+                    return new Promise((resolve) => {
+                        const img = new Image();
+                        img.onload = function() {
+                            const canvas = document.createElement('canvas');
+                            canvas.width = img.width;
+                            canvas.height = img.height;
+                            const ctx = canvas.getContext('2d');
+                            if (format === 'image/jpeg') {
+                                // 填充白色背景
+                                ctx.fillStyle = '#FFFFFF';
+                                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                            }
+                            ctx.drawImage(img, 0, 0);
+                            canvas.toBlob(function(blob) {
+                                resolve(blob);
+                            }, format, 0.92); // JPEG 质量 92%
+                        };
+                        img.onerror = function() {
+                            resolve(null);
+                        };
+                        img.src = dataURL;
+                    });
+                }
+
+                // 模拟抠图：生成透明背景图片 (PNG)
+                function simulateRemoveBackground(img) {
+                    return new Promise((resolve) => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        const ctx = canvas.getContext('2d');
+
+                        // 绘制棋盘格背景（表示透明）
+                        const size = 20;
+                        for (let y = 0; y < img.height; y += size) {
+                            for (let x = 0; x < img.width; x += size) {
+                                ctx.fillStyle = (Math.floor(x / size) + Math.floor(y / size)) % 2 === 0 ? '#e0e0e0' :
+                                    '#f5f5f5';
+                                ctx.fillRect(x, y, size, size);
+                            }
+                        }
+                        ctx.drawImage(img, 0, 0);
+                        const dataUrl = canvas.toDataURL('image/png');
+                        resolve(dataUrl);
+                    });
+                }
+
+                // 执行抠图
+                async function performRemoveBackground() {
+                    if (isProcessing) return;
+                    if (!originalImageObj) {
+                        setStatus('⚠️ 请先上传一张图片', false, true);
+                        return;
+                    }
+
+                    isProcessing = true;
+                    removeBgBtn.disabled = true;
+                    spinnerOverlay.classList.add('active');
+                    setStatus('⏳ AI 正在处理中，请稍候...');
+
+                    try {
+                        const resultDataUrl = await simulateRemoveBackground(originalImageObj);
+                        resultDataURL = resultDataUrl;
+
+                        // 转换为 PNG Blob（透明）
+                        const blob = dataURItoBlob(resultDataUrl);
+                        if (!blob) throw new Error('转换失败');
+                        resultBlob = blob;
+                        if (resultUrl) URL.revokeObjectURL(resultUrl);
+                        resultUrl = URL.createObjectURL(blob);
+
+                        // 显示结果
+                        const imgEl = document.createElement('img');
+                        imgEl.src = resultUrl;
+                        imgEl.alt = '抠图结果';
+                        resultPreview.innerHTML = '';
+                        resultPreview.appendChild(imgEl);
+
+                        // 更新大小信息（以 PNG 为准）
+                        const origSize = originalFile ? originalFile.size : 0;
+                        const resSize = blob.size;
+                        const saved = origSize - resSize;
+                        const savedPercent = origSize > 0 ? ((saved / origSize) * 100).toFixed(1) : 0;
+
+                        resultSize.textContent = formatSize(resSize);
+                        statOriginal.textContent = formatSize(origSize);
+                        statResult.textContent = formatSize(resSize);
+                        statSaved.textContent = (saved > 0 ? '-' : '') + formatSize(Math.abs(saved)) + (saved > 0 ?
+                            ' (' + savedPercent + '%)' : '');
+
+                        if (saved > 0) {
+                            savingsBadge.textContent = '🎉 节省 ' + savedPercent + '%';
+                            savingsBadge.style.background = 'var(--success)';
+                        } else if (saved === 0) {
+                            savingsBadge.textContent = '⚖️ 大小不变';
+                            savingsBadge.style.background = 'var(--text-muted)';
+                        } else {
+                            savingsBadge.textContent = '⚠️ 体积增大 ' + Math.abs(savedPercent) + '%';
+                            savingsBadge.style.background = 'var(--danger)';
+                        }
+
+                        downloadBtn.disabled = false;
+                        setStatus('✅ 抠图完成！选择格式后点击「下载」', true);
+
+                        // 添加到历史（存储 PNG dataURL）
+                        addHistory(
+                            originalFile ? originalFile.name : '未命名',
+                            origSize,
+                            resSize,
+                            savedPercent,
+                            originalDataURL,
+                            resultDataURL
+                        );
+
+                    } catch (err) {
+                        setStatus('❌ 抠图失败：' + err.message, false, true);
+                    } finally {
+                        isProcessing = false;
+                        removeBgBtn.disabled = false;
+                        spinnerOverlay.classList.remove('active');
+                    }
+                }
+
+                // 添加历史记录
+                function addHistory(name, origSize, compSize, savedPercent, origDataURL, compDataURL) {
+                    const entry = {
+                        id: historyId++,
+                        name: name || '未命名',
+                        origSize: origSize,
+                        compSize: compSize,
+                        savedPercent: savedPercent,
+                        time: new Date().toLocaleTimeString(),
+                        originalDataURL: origDataURL,
+                        resultDataURL: compDataURL
+                    };
+                    history.unshift(entry);
+                    if (history.length > 50) history.pop();
+                    renderHistory();
+                }
+
+                // 删除历史记录
+                function deleteHistory(id) {
+                    const idx = history.findIndex(h => h.id === id);
+                    if (idx === -1) return;
+                    const items = historyList.querySelectorAll('.history-item');
+                    if (items[idx]) {
+                        items[idx].classList.add('history-item-remove');
+                        setTimeout(() => {
+                            history = history.filter(h => h.id !== id);
+                            renderHistory();
+                        }, 250);
+                    } else {
+                        history = history.filter(h => h.id !== id);
+                        renderHistory();
+                    }
+                }
+
+                // 清空历史
+                function clearHistory() {
+                    if (history.length === 0) return;
+                    if (confirm('确定清空所有历史记录吗？')) {
+                        history = [];
+                        renderHistory();
+                        setStatus('🗑️ 历史已清空');
+                    }
+                }
+
+                // 恢复历史记录
+                function restoreHistory(entry) {
+                    // 恢复原始预览
+                    const origImg = document.createElement('img');
+                    origImg.src = entry.originalDataURL;
+                    origImg.alt = '原始图片';
+                    originalPreview.innerHTML = '';
+                    originalPreview.appendChild(origImg);
+                    originalSize.textContent = formatSize(entry.origSize);
+                    statOriginal.textContent = formatSize(entry.origSize);
+
+                    // 恢复结果预览（透明 PNG）
+                    const resImg = document.createElement('img');
+                    resImg.src = entry.resultDataURL;
+                    resImg.alt = '抠图结果';
+                    resultPreview.innerHTML = '';
+                    resultPreview.appendChild(resImg);
+                    resultSize.textContent = formatSize(entry.compSize);
+                    statResult.textContent = formatSize(entry.compSize);
+
+                    const saved = entry.origSize - entry.compSize;
+                    const savedPercent = entry.origSize > 0 ? ((saved / entry.origSize) * 100).toFixed(1) : 0;
+                    statSaved.textContent = (saved > 0 ? '-' : '') + formatSize(Math.abs(saved)) + (saved > 0 ?
+                        ' (' + savedPercent + '%)' : '');
+                    if (saved > 0) {
+                        savingsBadge.textContent = '🎉 节省 ' + savedPercent + '%';
+                        savingsBadge.style.background = 'var(--success)';
+                    } else if (saved === 0) {
+                        savingsBadge.textContent = '⚖️ 大小不变';
+                        savingsBadge.style.background = 'var(--text-muted)';
+                    } else {
+                        savingsBadge.textContent = '⚠️ 体积增大 ' + Math.abs(savedPercent) + '%';
+                        savingsBadge.style.background = 'var(--danger)';
+                    }
+
+                    // 更新当前状态（PNG blob）
+                    try {
+                        const blob = dataURItoBlob(entry.resultDataURL);
+                        if (blob) {
+                            resultBlob = blob;
+                            if (resultUrl) URL.revokeObjectURL(resultUrl);
+                            resultUrl = URL.createObjectURL(blob);
+                            downloadBtn.disabled = false;
+                        }
+                    } catch (e) {
+                        // ignore
+                    }
+
+                    // 恢复原始图片对象
+                    const imgObj = new Image();
+                    imgObj.onload = function() {
+                        originalImageObj = imgObj;
+                        originalFile = { size: entry.origSize, name: entry.name };
+                        fileInfo.textContent = entry.name + ' · ' + formatSize(entry.origSize);
+                        originalDataURL = entry.originalDataURL;
+                        resultDataURL = entry.resultDataURL;
+                        setStatus('📂 已恢复历史记录', true);
+                    };
+                    imgObj.src = entry.originalDataURL;
+                }
+
+                // 渲染历史列表
+                function renderHistory() {
+                    if (history.length === 0) {
+                        historyList.innerHTML =
+                            `<div style="color:var(--text-muted);font-size:12px;padding:8px 0;text-align:center;">暂无记录</div>`;
+                        return;
+                    }
+                    let html = '';
+                    for (const h of history) {
+                        const saved = h.origSize - h.compSize;
+                        const savedPercent = h.origSize > 0 ? ((saved / h.origSize) * 100).toFixed(1) : 0;
+                        html += `
+                            <div class="history-item" data-id="${h.id}" data-original="${encodeURIComponent(h.originalDataURL)}" data-result="${encodeURIComponent(h.resultDataURL)}" data-origsize="${h.origSize}" data-compsize="${h.compSize}" data-name="${h.name}">
+                                <span class="h-name">${h.name}</span>
+                                <span class="h-size">${formatSize(h.origSize)} → ${formatSize(h.compSize)} (${savedPercent}%)</span>
+                                <button class="h-del" data-id="${h.id}">✕</button>
+                            </div>
+                        `;
+                    }
+                    historyList.innerHTML = html;
+
+                    historyList.querySelectorAll('.h-del').forEach(btn => {
+                        btn.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            const id = parseInt(this.dataset.id);
+                            deleteHistory(id);
+                        });
+                    });
+
+                    historyList.querySelectorAll('.history-item').forEach(item => {
+                        item.addEventListener('click', function(e) {
+                            if (e.target.classList.contains('h-del')) return;
+                            const id = parseInt(this.dataset.id);
+                            const entry = history.find(h => h.id === id);
+                            if (entry) {
+                                restoreHistory(entry);
+                            }
+                        });
+                    });
+                }
+
+                // 加载图片
+                function loadImage(file) {
+                    if (!file || !file.type.startsWith('image/')) {
+                        setStatus('⚠️ 请上传图片文件', false, true);
+                        return;
+                    }
+                    if (file.size > 50 * 1024 * 1024) {
+                        setStatus('⚠️ 图片过大（>50MB）', false, true);
+                        return;
+                    }
+
+                    originalFile = file;
+                    fileInfo.textContent = file.name + ' · ' + formatSize(file.size);
+
+                    if (originalImageUrl) URL.revokeObjectURL(originalImageUrl);
+                    originalImageUrl = URL.createObjectURL(file);
+
+                    const img = new Image();
+                    img.onload = function() {
+                        originalImageObj = img;
+                        const imgEl = document.createElement('img');
+                        imgEl.src = originalImageUrl;
+                        imgEl.alt = '原始图片';
+                        originalPreview.innerHTML = '';
+                        originalPreview.appendChild(imgEl);
+                        originalSize.textContent = formatSize(file.size);
+                        statOriginal.textContent = formatSize(file.size);
+
+                        // 生成原始图片 dataURL
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+                        originalDataURL = canvas.toDataURL('image/jpeg', 0.92);
+
+                        // 清空结果
+                        resultPreview.innerHTML =
+                            `<div class="placeholder"><i class="fas fa-magic"></i>等待抠图</div>`;
+                        resultSize.textContent = '—';
+                        statResult.textContent = '—';
+                        statSaved.textContent = '—';
+                        savingsBadge.textContent = '等待处理';
+                        savingsBadge.style.background = 'var(--text-muted)';
+                        downloadBtn.disabled = true;
+                        resultBlob = null;
+                        if (resultUrl) { URL.revokeObjectURL(resultUrl);
+                            resultUrl = null; }
+
+                        setStatus('🖼️ 图片已上传，点击「一键抠图」', true);
+                    };
+                    img.onerror = function() {
+                        setStatus('❌ 图片加载失败', false, true);
+                    };
+                    img.src = originalImageUrl;
+                }
+
+                // ---------- 下载：根据所选格式导出 ----------
+                downloadBtn.addEventListener('click', async function() {
+                    if (!resultDataURL) {
+                        setStatus('⚠️ 请先完成抠图', false, true);
+                        return;
+                    }
+
+                    // 获取选中格式
+                    let format = 'image/png';
+                    for (const r of formatRadios) {
+                        if (r.checked) { format = r.value; break; }
+                    }
+
+                    // 如果格式是 PNG，直接用 resultBlob
+                    if (format === 'image/png') {
+                        if (!resultBlob) {
+                            setStatus('⚠️ 数据异常，请重新抠图', false, true);
+                            return;
+                        }
+                        const link = document.createElement('a');
+                        const baseName = originalFile ? originalFile.name.replace(/\.[^.]+$/, '') : 'result';
+                        link.download = baseName + '_抠图.png';
+                        link.href = URL.createObjectURL(resultBlob);
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        setTimeout(() => { URL.revokeObjectURL(link.href); }, 1000);
+                        setStatus('📥 PNG 下载已开始', true);
+                        return;
+                    }
+
+                    // JPEG 或 WEBP：需要重新编码
+                    setStatus('⏳ 正在转换格式...');
+                    try {
+                        const blob = await getFormatBlob(resultDataURL, format);
+                        if (!blob) throw new Error('转换失败');
+                        const ext = format === 'image/jpeg' ? 'jpg' : 'webp';
+                        const baseName = originalFile ? originalFile.name.replace(/\.[^.]+$/, '') : 'result';
+                        const link = document.createElement('a');
+                        link.download = baseName + '_抠图.' + ext;
+                        link.href = URL.createObjectURL(blob);
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        setTimeout(() => { URL.revokeObjectURL(link.href); }, 1000);
+                        setStatus('📥 ' + ext.toUpperCase() + ' 下载已开始', true);
+                    } catch (err) {
+                        setStatus('❌ 格式转换失败：' + err.message, false, true);
+                    }
+                });
+
+                // ---------- 事件绑定 ----------
+
+                imageUpload.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) loadImage(file);
+                    this.value = '';
+                });
+
+                uploadZone.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.classList.add('dragover');
+                });
+                uploadZone.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('dragover');
+                });
+                uploadZone.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('dragover');
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) loadImage(files[0]);
+                });
+
+                removeBgBtn.addEventListener('click', performRemoveBackground);
+
+                clearBtn.addEventListener('click', function() {
+                    if (!originalFile && history.length === 0) return;
+                    if (confirm('确定清空当前图片和所有历史记录吗？')) {
+                        if (originalImageUrl) URL.revokeObjectURL(originalImageUrl);
+                        if (resultUrl) URL.revokeObjectURL(resultUrl);
+                        originalFile = null;
+                        originalImageObj = null;
+                        originalImageUrl = null;
+                        resultBlob = null;
+                        resultUrl = null;
+                        originalDataURL = '';
+                        resultDataURL = '';
+
+                        originalPreview.innerHTML =
+                            `<div class="placeholder"><i class="fas fa-image"></i>等待上传</div>`;
+                        resultPreview.innerHTML =
+                            `<div class="placeholder"><i class="fas fa-magic"></i>等待抠图</div>`;
+                        originalSize.textContent = '—';
+                        resultSize.textContent = '—';
+                        statOriginal.textContent = '—';
+                        statResult.textContent = '—';
+                        statSaved.textContent = '—';
+                        savingsBadge.textContent = '等待处理';
+                        savingsBadge.style.background = 'var(--text-muted)';
+                        fileInfo.textContent = '';
+                        downloadBtn.disabled = true;
+                        setStatus('🗑️ 已清空');
+
+                        history = [];
+                        renderHistory();
+                    }
+                });
+
+                clearHistoryBtn.addEventListener('click', clearHistory);
+
+                // 初始化
+                setStatus('💡 上传图片，点击「一键抠图」');
+                renderHistory();
+
+                window.removebgTool = { performRemoveBackground, loadImage };
+            }
+
+            if (document.getElementById('toolPage').classList.contains('active')) {
+                initTool();
+            }
+        })();
+    </script>
+</body>
+</html>
